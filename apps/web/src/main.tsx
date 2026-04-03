@@ -153,12 +153,42 @@ function App() {
               {retirementDate && remain && !isRetired ? (
                 <>
                   <div className="flip-row" aria-live="polite">
-                    <FlipCountUnit label="年" display={String(remain.years)} minDigits={1} tone="year" />
-                    <FlipCountUnit label="月" display={String(remain.months)} minDigits={2} tone="month" />
-                    <FlipCountUnit label="日" display={String(remain.days)} minDigits={2} tone="day" />
-                    <FlipCountUnit label="时" display={pad2(remain.hours)} minDigits={2} tone="hour" />
-                    <FlipCountUnit label="分" display={pad2(remain.minutes)} minDigits={2} tone="minute" />
-                    <FlipCountUnit label="秒" display={pad2(remain.seconds)} minDigits={2} tone="second" />
+                    <FlipCountUnit
+                      label="年"
+                      display={String(remain.years)}
+                      minDigits={1}
+                      tone="year"
+                    />
+                    <FlipCountUnit
+                      label="月"
+                      display={String(remain.months)}
+                      minDigits={2}
+                      tone="month"
+                    />
+                    <FlipCountUnit
+                      label="日"
+                      display={String(remain.days)}
+                      minDigits={2}
+                      tone="day"
+                    />
+                    <FlipCountUnit
+                      label="时"
+                      display={pad2(remain.hours)}
+                      minDigits={2}
+                      tone="hour"
+                    />
+                    <FlipCountUnit
+                      label="分"
+                      display={pad2(remain.minutes)}
+                      minDigits={2}
+                      tone="minute"
+                    />
+                    <FlipCountUnit
+                      label="秒"
+                      display={pad2(remain.seconds)}
+                      minDigits={2}
+                      tone="second"
+                    />
                   </div>
                   <Typography.Paragraph type="secondary" style={{ marginBottom: 0, marginTop: 16 }}>
                     {remain.years} 年 {remain.months} 月 {remain.days} 日 {remain.hours} 时{" "}
