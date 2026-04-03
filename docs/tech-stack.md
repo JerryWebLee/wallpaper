@@ -14,7 +14,7 @@
 - Ant Design（`antd6`）
 - dayjs
 - Vite 6
-- Less（全局样式、`flip-clock` 翻牌主题）
+- Less（大屏可视化布局、`flip-clock` 翻牌主题；`ConfigProvider` 暗色算法 + Design Token）
 - TypeScript
 - ESLint 9 + typescript-eslint
 - Prettier 3

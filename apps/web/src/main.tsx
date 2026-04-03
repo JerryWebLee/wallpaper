@@ -1,6 +1,17 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { ConfigProvider, Layout, Space, Typography, Card, DatePicker, Row, Col, Tag } from "antd";
+import {
+  ConfigProvider,
+  Layout,
+  Space,
+  Typography,
+  Card,
+  DatePicker,
+  Row,
+  Col,
+  Tag,
+  theme
+} from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import "antd/dist/reset.css";
 import "./styles.less";
@@ -65,6 +76,9 @@ function App() {
   /** 每秒刷新，驱动倒计时与翻牌动画 */
   const [now, setNow] = useState(dayjs());
   const [birthday, setBirthday] = useState<Dayjs | null>(dayjs("1995-06-15 08:00:00"));
+  /** 与触发器同宽：下拉挂载在 body，须用测量值同步 popupStyle */
+  const birthBlockRef = useRef<HTMLDivElement>(null);
+  const [birthPickerPopupWidth, setBirthPickerPopupWidth] = useState<number>();
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -73,6 +87,16 @@ function App() {
     return () => {
       window.clearInterval(timer);
     };
+  }, []);
+
+  useEffect(() => {
+    const el = birthBlockRef.current;
+    if (!el) return;
+    const sync = () => setBirthPickerPopupWidth(Math.round(el.getBoundingClientRect().width));
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   /** 满 60 周岁同一时刻退休 */
@@ -95,63 +119,92 @@ function App() {
 
   return (
     <Layout className="app-shell">
+      {/* 大屏底纹：科技网格 + 暗角，不参与交互 */}
+      <div className="app-shell__grid" aria-hidden />
+      <div className="app-shell__scanline" aria-hidden />
+      <div className="app-shell__vignette" aria-hidden />
       <div className="floating-orb orb-1" />
       <div className="floating-orb orb-2" />
       <div className="floating-orb orb-3" />
-      <Header
-        style={{
-          background: "rgba(255,255,255,0.06)",
-          borderBottom: "1px solid rgba(255,255,255,0.15)"
-        }}
-      >
-        <Typography.Title style={{ margin: 0, color: "#fff" }} level={4}>
-          退休倒计时（桌面版）
-        </Typography.Title>
+      <Header className="dash-header">
+        <div className="dash-header__inner">
+          <div className="dash-header__brand">
+            <Typography.Title className="dash-header__title" level={4}>
+              退休倒计时
+            </Typography.Title>
+            <span className="dash-header__subtitle">RETIREMENT · DESKTOP VISUALIZATION</span>
+          </div>
+          <div className="dash-header__accent" aria-hidden />
+        </div>
       </Header>
       <Content className="main-content">
-        <Card className="main-card">
-          <Space orientation="vertical" size={24} style={{ width: "100%" }}>
-            <Space align="center" wrap>
-              <Typography.Title level={4} style={{ margin: 0 }}>
-                选择出生年月日时分
-              </Typography.Title>
-              <Tag color={isRetired ? "success" : "processing"}>
-                {isRetired ? "已到/已过退休时间" : "未到退休时间"}
-              </Tag>
-            </Space>
+        <Card className="main-card" bordered={false}>
+          <Space className="dash-stack" orientation="vertical" size={28} style={{ width: "100%" }}>
+            <div className="dash-section dash-section--config">
+              <div className="dash-section__head">
+                <span className="dash-section__index">01</span>
+                <Typography.Title className="dash-section__title" level={4}>
+                  参数配置
+                </Typography.Title>
+                <Tag className="dash-status-tag" color={isRetired ? "success" : "processing"}>
+                  {isRetired ? "已到/已过退休时间" : "运行中 · 未到退休时间"}
+                </Tag>
+              </div>
+              <Typography.Paragraph type="secondary" className="dash-section__desc">
+                选择出生日期与时间，系统将按满 {RETIREMENT_AGE} 周岁推算退休时刻。
+              </Typography.Paragraph>
+            </div>
 
-            <Row gutter={[16, 16]}>
+            <Row gutter={[20, 20]} wrap>
               <Col span={24}>
-                <DatePicker
-                  showTime
-                  style={{ width: "100%", maxWidth: 420 }}
-                  value={birthday}
-                  onChange={setBirthday}
-                  placeholder="请选择出生日期与时间"
-                  allowClear
-                  format="YYYY-MM-DD HH:mm:ss"
-                />
+                <div ref={birthBlockRef} className="dash-block--birth">
+                  <Typography.Text type="secondary" className="dash-block--birth__hint">
+                    出生日期与时间
+                  </Typography.Text>
+                  <DatePicker
+                    showTime
+                    className="dash-datepicker--toon"
+                    popupClassName="toon-picker-popup"
+                    popupStyle={
+                      birthPickerPopupWidth
+                        ? { width: birthPickerPopupWidth, minWidth: birthPickerPopupWidth }
+                        : undefined
+                    }
+                    style={{ width: "100%", marginTop: 8 }}
+                    value={birthday}
+                    onChange={setBirthday}
+                    placeholder="点我选日期和具体时间～"
+                    allowClear
+                    format="YYYY-MM-DD HH:mm:ss"
+                  />
+                </div>
               </Col>
               <Col span={24}>
-                <Card className="stat-card retirement-highlight">
-                  <Typography.Text type="secondary">
-                    退休时间（满 {RETIREMENT_AGE} 周岁）
-                  </Typography.Text>
-                  <Typography.Title level={3} style={{ margin: "8px 0 0" }}>
+                <Card
+                  className="stat-card retirement-highlight dash-panel dash-panel--cartoon"
+                  bordered={false}
+                >
+                  <div className="dash-panel__label">目标时刻 · 满 {RETIREMENT_AGE} 周岁</div>
+                  <Typography.Title
+                    className="dash-panel__value"
+                    level={3}
+                    style={{ margin: "12px 0 0" }}
+                  >
                     {retirementDate
                       ? retirementDate.format("YYYY-MM-DD HH:mm:ss")
-                      : "请先选择出生时间"}
+                      : "等待选择出生时间"}
                   </Typography.Title>
                 </Card>
               </Col>
             </Row>
 
-            <Card className="countdown-card">
-              <Typography.Title level={5} style={{ marginTop: 0 }}>
-                距离退休还有
-              </Typography.Title>
-              {retirementDate && remain && !isRetired ? (
-                <>
+            <div className="dash-hero-slot">
+              <Card className="countdown-card dash-hero" bordered={false}>
+                <div className="dash-hero__glow" aria-hidden />
+                <Typography.Title className="dash-hero__heading" level={3}>
+                  距离退休还有
+                </Typography.Title>
+                {retirementDate && remain && !isRetired ? (
                   <div className="flip-row" aria-live="polite">
                     <FlipCountUnit
                       label="年"
@@ -190,17 +243,13 @@ function App() {
                       tone="second"
                     />
                   </div>
-                  <Typography.Paragraph type="secondary" style={{ marginBottom: 0, marginTop: 16 }}>
-                    {remain.years} 年 {remain.months} 月 {remain.days} 日 {remain.hours} 时{" "}
-                    {remain.minutes} 分 {remain.seconds} 秒
-                  </Typography.Paragraph>
-                </>
-              ) : retirementDate && isRetired ? (
-                <Typography.Text>已到或已超过退休时间。</Typography.Text>
-              ) : (
-                <Typography.Text type="secondary">选择出生时间后显示倒计时。</Typography.Text>
-              )}
-            </Card>
+                ) : retirementDate && isRetired ? (
+                  <Typography.Text>已到或已超过退休时间。</Typography.Text>
+                ) : (
+                  <Typography.Text type="secondary">选择出生时间后显示倒计时。</Typography.Text>
+                )}
+              </Card>
+            </div>
           </Space>
         </Card>
       </Content>
@@ -208,9 +257,44 @@ function App() {
   );
 }
 
+/** 大屏暗色主题：与自定义 Less 面板统一冷色与青蓝主色 */
+const dashboardTheme = {
+  algorithm: theme.darkAlgorithm,
+  token: {
+    colorPrimary: "#2dd4bf",
+    colorInfo: "#38bdf8",
+    colorSuccess: "#4ade80",
+    colorBgBase: "#030712",
+    colorBgContainer: "rgba(15, 23, 42, 0.75)",
+    colorBgElevated: "rgba(30, 41, 59, 0.92)",
+    colorBorder: "rgba(56, 189, 248, 0.22)",
+    colorBorderSecondary: "rgba(148, 163, 184, 0.12)",
+    colorText: "rgba(226, 232, 240, 0.95)",
+    colorTextSecondary: "rgba(148, 163, 184, 0.9)",
+    colorTextTertiary: "rgba(100, 116, 139, 0.85)",
+    borderRadiusLG: 10,
+    fontFamily:
+      'ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif',
+    fontFamilyCode: 'ui-monospace, "SF Mono", "Cascadia Code", monospace',
+    boxShadowSecondary: "0 0 0 1px rgba(56, 189, 248, 0.06), 0 16px 48px rgba(0, 0, 0, 0.45)"
+  },
+  components: {
+    Card: {
+      headerBg: "transparent"
+    },
+    DatePicker: {
+      activeBorderColor: "rgba(45, 212, 191, 0.55)",
+      hoverBorderColor: "rgba(56, 189, 248, 0.45)"
+    },
+    Tag: {
+      defaultBg: "rgba(30, 41, 59, 0.9)"
+    }
+  }
+};
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <ConfigProvider>
+    <ConfigProvider theme={dashboardTheme}>
       <App />
     </ConfigProvider>
   </React.StrictMode>
