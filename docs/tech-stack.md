@@ -40,6 +40,7 @@
 - 并行开发：`concurrently`
 - 代码规范：ESLint + Prettier
 - 提交前校验：Husky + lint-staged
+- 版本与发版：semantic-release（约定式提交驱动），GitHub Actions（`main` 推送后自动同步各包 `version`、`CHANGELOG`、构建 DMG 并创建 Release）
 
 ## 6. 打包产物
 

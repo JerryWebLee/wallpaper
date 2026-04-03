@@ -40,6 +40,11 @@ pnpm run build
 pnpm run package:desktop
 ```
 
+## 自动发版（main 分支）
+
+推送到 GitHub **`main`** 且存在可发布提交（例如 `feat:`、`fix:`、`perf:`）时，CI 会运行 **semantic-release**：统一提升各包 `version`、更新 `CHANGELOG.md`、构建 DMG 并创建 [GitHub Release](https://github.com/JerryWebLee/wallpaper/releases)。  
+提交信息需符合仓库约定（Angular 风格：`type(scope): 中文说明`）。本地预演：`pnpm run release:dry-run`。详见 [运维部署文档](./docs/deployment.md#6-自动化版本与-github-release)。
+
 ## 质量保障
 
 - 代码检查：`pnpm run lint`
