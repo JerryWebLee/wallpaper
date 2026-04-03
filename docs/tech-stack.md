@@ -14,8 +14,8 @@
 - Ant Design（`antd6`）
 - dayjs
 - Vite 6
+- Less（全局样式、`flip-clock` 翻牌主题）
 - TypeScript
-- ECharts（`echarts6`）
 - ESLint 9 + typescript-eslint
 - Prettier 3
 

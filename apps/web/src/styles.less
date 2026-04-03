@@ -1,3 +1,5 @@
+@import "./styles/flip-clock.less";
+
 .app-shell {
   position: relative;
   min-height: 100vh;
@@ -24,10 +26,14 @@
 }
 
 .stat-card,
-.countdown-card,
-.progress-card {
+.countdown-card {
   border-radius: 14px;
   background: linear-gradient(180deg, #ffffff, #f5f8ff);
+}
+
+.retirement-highlight {
+  border: 1px solid rgba(22, 119, 255, 0.35);
+  background: linear-gradient(135deg, #f0f7ff, #ffffff);
 }
 
 .countdown-card {
@@ -35,46 +41,40 @@
   animation: pulseBorder 2.8s ease-in-out infinite;
 }
 
-.progress-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
+/* 背景光斑：与 main 中 className「floating-orb orb-*」组合选择器一致 */
 .floating-orb {
   position: absolute;
   border-radius: 999px;
   filter: blur(2px);
   opacity: 0.75;
   pointer-events: none;
-}
 
-.orb-1 {
-  width: 260px;
-  height: 260px;
-  top: -70px;
-  left: -60px;
-  background: radial-gradient(circle at 30% 30%, #69c0ff, #1d39c4);
-  animation: floatY 6s ease-in-out infinite;
-}
+  &.orb-1 {
+    width: 260px;
+    height: 260px;
+    top: -70px;
+    left: -60px;
+    background: radial-gradient(circle at 30% 30%, #69c0ff, #1d39c4);
+    animation: floatY 6s ease-in-out infinite;
+  }
 
-.orb-2 {
-  width: 300px;
-  height: 300px;
-  right: -90px;
-  top: 25%;
-  background: radial-gradient(circle at 35% 35%, #b37feb, #531dab);
-  animation: floatY 7.4s ease-in-out infinite reverse;
-}
+  &.orb-2 {
+    width: 300px;
+    height: 300px;
+    right: -90px;
+    top: 25%;
+    background: radial-gradient(circle at 35% 35%, #b37feb, #531dab);
+    animation: floatY 7.4s ease-in-out infinite reverse;
+  }
 
-.orb-3 {
-  width: 180px;
-  height: 180px;
-  bottom: -40px;
-  left: 25%;
-  background: radial-gradient(circle at 35% 35%, #5cdbd3, #006d75);
-  animation: floatY 5.8s ease-in-out infinite;
+  &.orb-3 {
+    width: 180px;
+    height: 180px;
+    bottom: -40px;
+    left: 25%;
+    background: radial-gradient(circle at 35% 35%, #5cdbd3, #006d75);
+    animation: floatY 5.8s ease-in-out infinite;
+  }
 }
 
 @keyframes floatY {

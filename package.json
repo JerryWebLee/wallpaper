@@ -35,7 +35,7 @@
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
       "eslint --fix"
     ],
-    "*.{json,md,css,scss,yml,yaml}": [
+    "*.{json,md,css,less,scss,yml,yaml}": [
       "prettier --write"
     ]
   },
