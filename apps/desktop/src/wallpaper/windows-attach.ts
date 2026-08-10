@@ -1,13 +1,19 @@
 import type { BrowserWindow } from "electron";
 
-let user32: ReturnType<typeof import("koffi").load> | null = null;
+/** Node16 下从 CJS 引用 ESM 包时需带 resolution-mode */
+type Koffi = typeof import("koffi", { with: { "resolution-mode": "import" } });
+
+let user32: ReturnType<Koffi["load"]> | null = null;
 let workerW: unknown = null;
+
+function getKoffi(): Koffi {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require("koffi") as Koffi;
+}
 
 function getUser32() {
   if (!user32) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const koffi = require("koffi") as typeof import("koffi");
-    user32 = koffi.load("user32.dll");
+    user32 = getKoffi().load("user32.dll");
   }
   return user32;
 }
@@ -30,8 +36,7 @@ function findWorkerW(): unknown {
     throw new Error("未找到 Progman 窗口");
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const koffi = require("koffi") as typeof import("koffi");
+  const koffi = getKoffi();
   const resultPtr = koffi.alloc("uintptr", 1);
   SendMessageTimeoutW(progman, 0x052c, 0, 0, 0, 1000, resultPtr);
   koffi.free(resultPtr);
@@ -54,8 +59,7 @@ function findWorkerW(): unknown {
 }
 
 function getElectronHwnd(win: BrowserWindow): unknown {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const koffi = require("koffi") as typeof import("koffi");
+  const koffi = getKoffi();
   const handle = win.getNativeWindowHandle();
   if (handle.length >= 8) {
     return koffi.decode(handle, "void*");

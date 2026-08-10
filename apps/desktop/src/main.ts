@@ -1,7 +1,6 @@
 import { app, BrowserWindow, screen } from "electron";
 import fs from "node:fs";
 import path from "node:path";
-import isDev from "electron-is-dev";
 import { registerIpcHandlers } from "./ipc";
 import { getSettings } from "./store";
 import { createTray, destroyTray } from "./tray";
@@ -79,7 +78,7 @@ function createSettingsWindow(): BrowserWindow {
     }
   });
 
-  if (isDev) {
+  if (!app.isPackaged) {
     win.loadURL("http://127.0.0.1:5173");
     if (isWallpaperDebug()) {
       win.webContents.openDevTools({ mode: "detach" });
@@ -92,6 +91,14 @@ function createSettingsWindow(): BrowserWindow {
     }
     win.loadFile(indexPath);
   }
+
+  // 开发态若 Vite 尚未就绪导致加载失败，仍展示窗口，避免“进程在跑但看不到界面”
+  win.webContents.on("did-fail-load", (_e, code, desc, url) => {
+    console.error("[main] settings window did-fail-load", { code, desc, url });
+    if (!win.isDestroyed() && !win.isVisible()) {
+      win.show();
+    }
+  });
 
   win.once("ready-to-show", () => {
     win.show();

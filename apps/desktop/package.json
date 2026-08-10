@@ -10,9 +10,9 @@
   },
   "main": "dist/main.js",
   "scripts": {
-    "dev": "concurrently -n MAIN,WAIT,APP -c blue,yellow,magenta \"pnpm run dev:main\" \"pnpm run wait:web\" \"pnpm run dev:electron\"",
+    "dev": "concurrently -k -n MAIN,APP -c blue,magenta \"pnpm run dev:main\" \"pnpm run wait:ready && pnpm run dev:electron\"",
     "dev:main": "tsc -p tsconfig.json --watch",
-    "wait:web": "wait-on tcp:127.0.0.1:5173 tcp:127.0.0.1:3000",
+    "wait:ready": "wait-on file:dist/main.js tcp:127.0.0.1:5173 tcp:127.0.0.1:3000",
     "dev:electron": "cross-env ELECTRON_DISABLE_SECURITY_WARNINGS=true NODE_ENV=development electron .",
     "build": "tsc -p tsconfig.json",
     "package": "electron-builder",
@@ -50,11 +50,11 @@
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "signAndEditExecutable": false
     }
   },
   "dependencies": {
-    "electron-is-dev": "^3.0.1",
     "koffi": "^3.1.4"
   },
   "devDependencies": {

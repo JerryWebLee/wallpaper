@@ -1,11 +1,18 @@
 import type { BrowserWindow } from "electron";
 
+/** Node16 下从 CJS 引用 ESM 包时需带 resolution-mode */
+type Koffi = typeof import("koffi", { with: { "resolution-mode": "import" } });
+
 /** 桌面层窗口级别（位于桌面图标之下） */
 const K_CG_DESKTOP_WINDOW_LEVEL = -2147483624;
 
-function getNativeView(win: BrowserWindow): unknown {
+function getKoffi(): Koffi {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const koffi = require("koffi") as typeof import("koffi");
+  return require("koffi") as Koffi;
+}
+
+function getNativeView(win: BrowserWindow): unknown {
+  const koffi = getKoffi();
   const handle = win.getNativeWindowHandle();
   if (handle.length >= 8) {
     return koffi.decode(handle, "void*");
@@ -21,8 +28,7 @@ function getNativeView(win: BrowserWindow): unknown {
 export function attachMacOSWallpaper(win: BrowserWindow): void {
   if (process.platform !== "darwin") return;
 
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const koffi = require("koffi") as typeof import("koffi");
+  const koffi = getKoffi();
   const libobjc = koffi.load("libobjc.A.dylib");
 
   const sel_registerName = libobjc.func("sel_registerName", "void*", ["str"]);

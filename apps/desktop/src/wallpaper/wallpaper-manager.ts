@@ -1,8 +1,6 @@
-import { BrowserWindow, screen } from "electron";
+import { BrowserWindow, screen, app } from "electron";
 import fs from "node:fs";
 import path from "node:path";
-import { app } from "electron";
-import isDev from "electron-is-dev";
 import { findWallpaper, getSettings, patchSettings } from "../store";
 import { attachMacOSWallpaper, detachMacOSWallpaper } from "./macos-attach";
 import { attachWindowsWallpaper, detachWindowsWallpaper } from "./windows-attach";
@@ -87,7 +85,7 @@ function createWallpaperWindow(display: Electron.Display, wallpaperId: string): 
   const displayId = String(display.id);
   const params = new URLSearchParams({ displayId, wallpaperId });
 
-  if (isDev) {
+  if (!app.isPackaged) {
     win.loadURL(devWallpaperUrl(displayId, wallpaperId));
   } else {
     const htmlPath = prodWallpaperHtmlPath();

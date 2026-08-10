@@ -22,7 +22,9 @@ pnpm run dev
 
 - `apps/web`（默认 `http://127.0.0.1:5173`）
 - `apps/server`（默认 `http://127.0.0.1:3000`）
-- `apps/desktop`（Electron 窗口）
+- `apps/desktop`（先编译主进程，等待 web/server 端口就绪后再启动 Electron）
+
+若桌面窗口未出现：确认终端里 Vite 与 Nest 已起来；托盘区也可能有图标，可点击打开设置窗。
 
 ## 4. 常用命令
 

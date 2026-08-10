@@ -61,6 +61,7 @@ pnpm run package:desktop
 
 - Windows 打包建议在 Windows Runner 执行，macOS 打包建议在 macOS Runner 执行。
 - 如涉及签名与公证，请在 CI 中注入对应证书与密钥环境变量。
+- 本地 Windows 未开启开发者模式时，electron-builder 解压 `winCodeSign` 可能因无法创建符号链接失败。当前桌面端在未签名场景下已设置 `win.signAndEditExecutable: false` 以跳过该步骤；若需正式签名/可执行文件元数据写入，请开启 [Windows 开发人员模式](https://learn.microsoft.com/windows/apps/get-started/enable-your-device-for-development) 或改用管理员终端，并视情况改回该选项。
 
 ## 6. 自动化版本与 GitHub Release
 
